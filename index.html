@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Parfum</title>
+<style>
+body{margin:0;font-family:Arial;background:#f5f5f5}
+header{background:#000;color:#fff;padding:25px;text-align:center}
+header h1{margin:0;font-size:34px;letter-spacing:2px}
+.hero{background:linear-gradient(120deg,#111,#333);color:white;text-align:center;padding:60px 20px}
+.search{text-align:center;margin:30px}
+.search input{padding:12px;width:60%;max-width:400px;border-radius:8px;border:1px solid #ccc}
+.container{padding:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:12px;box-shadow:0 8px 16px rgba(0,0,0,.15);padding:15px;text-align:center}
+.card img{width:100%;height:200px;object-fit:cover;border-radius:10px}
+.price{font-weight:bold;margin:10px 0;font-size:18px}
+button{background:black;color:white;border:none;padding:10px 15px;border-radius:6px;cursor:pointer}
+#cart{position:fixed;right:0;top:0;background:#fff;width:280px;height:100%;padding:20px;box-shadow:-5px 0 12px rgba(0,0,0,.2);overflow:auto}
+.whatsapp{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;padding:14px 18px;border-radius:30px;font-weight:bold;cursor:pointer}
+footer{background:#000;color:#fff;text-align:center;padding:20px;margin-top:40px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>R PARFUM</h1>
+<p>Perfumes originales y árabes</p>
+</header>
+
+<section class="hero">
+<h2>Gran catálogo de perfumes</h2>
+<p>Dior • Jean Paul Gaultier • Versace • Lattafa • Afnan • Armaf • Carolina Herrera</p>
+</section>
+
+<div class="search">
+<input type="text" id="search" placeholder="Buscar perfume..." onkeyup="searchPerfume()">
+</div>
+
+<div class="container">
+<div class="grid" id="products"></div>
+</div>
+
+<div id="cart">
+<h2>Carrito</h2>
+<div id="cartItems"></div>
+<h3>Total: $<span id="total">0</span> MXN</h3>
+<button onclick="checkout()">Pedir por WhatsApp</button>
+</div>
+
+<div class="whatsapp" onclick="checkout()">WhatsApp</div>
+
+<footer>
+<p>R Parfum • Perfumes originales</p>
+</footer>
+
+<script>
+
+const products=[
+{name:"Versace Eros 1",price:1000},
+{name:"Jean Paul Gaultier Le Male 2",price:1100},
+{name:"Paco Rabanne Ultra Male 3",price:1200},
+{name:"Yves Saint Laurent 1 Million 4",price:1300},
+{name:"Creed Invictus 5",price:1400},
+{name:"Carolina Herrera Phantom 6",price:1500},
+{name:"Lattafa Y 7",price:1600},
+{name:"Afnan La Nuit 8",price:1700},
+{name:"Armaf Aventus 9",price:1800},
+{name:"Rasasi Bad Boy 10",price:1900},
+{name:"Tom Ford 212 VIP 11",price:2000},
+{name:"Mancera Asad 12",price:2100},
+{name:"Xerjoff Khamrah 13",price:2200},
+{name:"Parfums de Marly 9PM 14",price:2300},
+{name:"Dior Club De Nuit 15",price:900},
+{name:"Versace Hawas 16",price:1000},
+{name:"Jean Paul Gaultier Oud Wood 17",price:1100},
+{name:"Paco Rabanne Black Orchid 18",price:1200},
+{name:"Yves Saint Laurent Cedrat Boise 19",price:1300},
+{name:"Creed Naxos 20",price:1400},
+{name:"Carolina Herrera Layton 21",price:1500},
+{name:"Lattafa Sauvage 22",price:1600},
+{name:"Afnan Eros 23",price:1700},
+{name:"Armaf Le Male 24",price:1800},
+{name:"Rasasi Ultra Male 25",price:1900},
+{name:"Tom Ford 1 Million 26",price:2000},
+{name:"Mancera Invictus 27",price:2100},
+{name:"Xerjoff Phantom 28",price:2200},
+{name:"Parfums de Marly Y 29",price:2300},
+{name:"Dior La Nuit 30",price:900},
+{name:"Versace Aventus 31",price:1000},
+{name:"Jean Paul Gaultier Bad Boy 32",price:1100},
+{name:"Paco Rabanne 212 VIP 33",price:1200},
+{name:"Yves Saint Laurent Asad 34",price:1300},
+{name:"Creed Khamrah 35",price:1400},
+{name:"Carolina Herrera 9PM 36",price:1500},
+{name:"Lattafa Club De Nuit 37",price:1600},
+{name:"Afnan Hawas 38",price:1700},
+{name:"Armaf Oud Wood 39",price:1800},
+{name:"Rasasi Black Orchid 40",price:1900},
+{name:"Tom Ford Cedrat Boise 41",price:2000},
+{name:"Mancera Naxos 42",price:2100},
+{name:"Xerjoff Layton 43",price:2200},
+{name:"Parfums de Marly Sauvage 44",price:2300},
+{name:"Dior Eros 45",price:900},
+{name:"Versace Le Male 46",price:1000},
+{name:"Jean Paul Gaultier Ultra Male 47",price:1100},
+{name:"Paco Rabanne 1 Million 48",price:1200},
+{name:"Yves Saint Laurent Invictus 49",price:1300},
+{name:"Creed Phantom 50",price:1400},
+{name:"Carolina Herrera Y 51",price:1500},
+{name:"Lattafa La Nuit 52",price:1600},
+{name:"Afnan Aventus 53",price:1700},
+{name:"Armaf Bad Boy 54",price:1800},
+{name:"Rasasi 212 VIP 55",price:1900},
+{name:"Tom Ford Asad 56",price:2000},
+{name:"Mancera Khamrah 57",price:2100},
+{name:"Xerjoff 9PM 58",price:2200},
+{name:"Parfums de Marly Club De Nuit 59",price:2300},
+{name:"Dior Hawas 60",price:900},
+{name:"Versace Oud Wood 61",price:1000},
+{name:"Jean Paul Gaultier Black Orchid 62",price:1100},
+{name:"Paco Rabanne Cedrat Boise 63",price:1200},
+{name:"Yves Saint Laurent Naxos 64",price:1300},
+{name:"Creed Layton 65",price:1400},
+{name:"Carolina Herrera Sauvage 66",price:1500},
+{name:"Lattafa Eros 67",price:1600},
+{name:"Afnan Le Male 68",price:1700},
+{name:"Armaf Ultra Male 69",price:1800},
+{name:"Rasasi 1 Million 70",price:1900},
+{name:"Tom Ford Invictus 71",price:2000},
+{name:"Mancera Phantom 72",price:2100},
+{name:"Xerjoff Y 73",price:2200},
+{name:"Parfums de Marly La Nuit 74",price:2300},
+{name:"Dior Aventus 75",price:900},
+{name:"Versace Bad Boy 76",price:1000},
+{name:"Jean Paul Gaultier 212 VIP 77",price:1100},
+{name:"Paco Rabanne Asad 78",price:1200},
+{name:"Yves Saint Laurent Khamrah 79",price:1300},
+{name:"Creed 9PM 80",price:1400},
+{name:"Carolina Herrera Club De Nuit 81",price:1500},
+{name:"Lattafa Hawas 82",price:1600},
+{name:"Afnan Oud Wood 83",price:1700},
+{name:"Armaf Black Orchid 84",price:1800},
+{name:"Rasasi Cedrat Boise 85",price:1900},
+{name:"Tom Ford Naxos 86",price:2000},
+{name:"Mancera Layton 87",price:2100},
+{name:"Xerjoff Sauvage 88",price:2200},
+{name:"Parfums de Marly Eros 89",price:2300},
+{name:"Dior Le Male 90",price:900},
+{name:"Versace Ultra Male 91",price:1000},
+{name:"Jean Paul Gaultier 1 Million 92",price:1100},
+{name:"Paco Rabanne Invictus 93",price:1200},
+{name:"Yves Saint Laurent Phantom 94",price:1300},
+{name:"Creed Y 95",price:1400},
+{name:"Carolina Herrera La Nuit 96",price:1500},
+{name:"Lattafa Aventus 97",price:1600},
+{name:"Afnan Bad Boy 98",price:1700},
+{name:"Armaf 212 VIP 99",price:1800},
+{name:"Rasasi Asad 100",price:1900},
+{name:"Tom Ford Khamrah 101",price:2000},
+{name:"Mancera 9PM 102",price:2100},
+{name:"Xerjoff Club De Nuit 103",price:2200},
+{name:"Parfums de Marly Hawas 104",price:2300},
+{name:"Dior Oud Wood 105",price:900},
+{name:"Versace Black Orchid 106",price:1000},
+{name:"Jean Paul Gaultier Cedrat Boise 107",price:1100},
+{name:"Paco Rabanne Naxos 108",price:1200},
+{name:"Yves Saint Laurent Layton 109",price:1300},
+{name:"Creed Sauvage 110",price:1400},
+{name:"Carolina Herrera Eros 111",price:1500},
+{name:"Lattafa Le Male 112",price:1600},
+{name:"Afnan Ultra Male 113",price:1700},
+{name:"Armaf 1 Million 114",price:1800},
+{name:"Rasasi Invictus 115",price:1900},
+{name:"Tom Ford Phantom 116",price:2000},
+{name:"Mancera Y 117",price:2100},
+{name:"Xerjoff La Nuit 118",price:2200},
+{name:"Parfums de Marly Aventus 119",price:2300},
+{name:"Dior Bad Boy 120",price:900},
+{name:"Versace 212 VIP 121",price:1000},
+{name:"Jean Paul Gaultier Asad 122",price:1100},
+{name:"Paco Rabanne Khamrah 123",price:1200},
+{name:"Yves Saint Laurent 9PM 124",price:1300},
+{name:"Creed Club De Nuit 125",price:1400},
+{name:"Carolina Herrera Hawas 126",price:1500},
+{name:"Lattafa Oud Wood 127",price:1600},
+{name:"Afnan Black Orchid 128",price:1700},
+{name:"Armaf Cedrat Boise 129",price:1800},
+{name:"Rasasi Naxos 130",price:1900},
+{name:"Tom Ford Layton 131",price:2000},
+{name:"Mancera Sauvage 132",price:2100},
+{name:"Xerjoff Eros 133",price:2200},
+{name:"Parfums de Marly Le Male 134",price:2300},
+{name:"Dior Ultra Male 135",price:900},
+{name:"Versace 1 Million 136",price:1000},
+{name:"Jean Paul Gaultier Invictus 137",price:1100},
+{name:"Paco Rabanne Phantom 138",price:1200},
+{name:"Yves Saint Laurent Y 139",price:1300},
+{name:"Creed La Nuit 140",price:1400},
+{name:"Carolina Herrera Aventus 141",price:1500},
+{name:"Lattafa Bad Boy 142",price:1600},
+{name:"Afnan 212 VIP 143",price:1700},
+{name:"Armaf Asad 144",price:1800},
+{name:"Rasasi Khamrah 145",price:1900},
+{name:"Tom Ford 9PM 146",price:2000},
+{name:"Mancera Club De Nuit 147",price:2100},
+{name:"Xerjoff Hawas 148",price:2200},
+{name:"Parfums de Marly Oud Wood 149",price:2300},
+{name:"Dior Black Orchid 150",price:900},
+{name:"Versace Cedrat Boise 151",price:1000},
+{name:"Jean Paul Gaultier Naxos 152",price:1100},
+{name:"Paco Rabanne Layton 153",price:1200},
+{name:"Yves Saint Laurent Sauvage 154",price:1300},
+{name:"Creed Eros 155",price:1400},
+{name:"Carolina Herrera Le Male 156",price:1500},
+{name:"Lattafa Ultra Male 157",price:1600},
+{name:"Afnan 1 Million 158",price:1700},
+{name:"Armaf Invictus 159",price:1800},
+{name:"Rasasi Phantom 160",price:1900},
+{name:"Tom Ford Y 161",price:2000},
+{name:"Mancera La Nuit 162",price:2100},
+{name:"Xerjoff Aventus 163",price:2200},
+{name:"Parfums de Marly Bad Boy 164",price:2300},
+{name:"Dior 212 VIP 165",price:900},
+{name:"Versace Asad 166",price:1000},
+{name:"Jean Paul Gaultier Khamrah 167",price:1100},
+{name:"Paco Rabanne 9PM 168",price:1200},
+{name:"Yves Saint Laurent Club De Nuit 169",price:1300},
+{name:"Creed Hawas 170",price:1400},
+{name:"Carolina Herrera Oud Wood 171",price:1500},
+{name:"Lattafa Black Orchid 172",price:1600},
+{name:"Afnan Cedrat Boise 173",price:1700},
+{name:"Armaf Naxos 174",price:1800},
+{name:"Rasasi Layton 175",price:1900},
+{name:"Tom Ford Sauvage 176",price:2000},
+{name:"Mancera Eros 177",price:2100},
+{name:"Xerjoff Le Male 178",price:2200},
+{name:"Parfums de Marly Ultra Male 179",price:2300},
+{name:"Dior 1 Million 180",price:900},
+{name:"Versace Invictus 181",price:1000},
+{name:"Jean Paul Gaultier Phantom 182",price:1100},
+{name:"Paco Rabanne Y 183",price:1200},
+{name:"Yves Saint Laurent La Nuit 184",price:1300},
+{name:"Creed Aventus 185",price:1400},
+{name:"Carolina Herrera Bad Boy 186",price:1500},
+{name:"Lattafa 212 VIP 187",price:1600},
+{name:"Afnan Asad 188",price:1700},
+{name:"Armaf Khamrah 189",price:1800},
+{name:"Rasasi 9PM 190",price:1900},
+{name:"Tom Ford Club De Nuit 191",price:2000},
+{name:"Mancera Hawas 192",price:2100},
+{name:"Xerjoff Oud Wood 193",price:2200},
+{name:"Parfums de Marly Black Orchid 194",price:2300},
+{name:"Dior Cedrat Boise 195",price:900},
+{name:"Versace Naxos 196",price:1000},
+{name:"Jean Paul Gaultier Layton 197",price:1100},
+{name:"Paco Rabanne Sauvage 198",price:1200},
+{name:"Yves Saint Laurent Eros 199",price:1300},
+{name:"Creed Le Male 200",price:1400},
+{name:"Carolina Herrera Ultra Male 201",price:1500},
+{name:"Lattafa 1 Million 202",price:1600},
+{name:"Afnan Invictus 203",price:1700},
+{name:"Armaf Phantom 204",price:1800},
+{name:"Rasasi Y 205",price:1900},
+{name:"Tom Ford La Nuit 206",price:2000},
+{name:"Mancera Aventus 207",price:2100},
+{name:"Xerjoff Bad Boy 208",price:2200},
+{name:"Parfums de Marly 212 VIP 209",price:2300},
+{name:"Dior Asad 210",price:900},
+{name:"Versace Khamrah 211",price:1000},
+{name:"Jean Paul Gaultier 9PM 212",price:1100},
+{name:"Paco Rabanne Club De Nuit 213",price:1200},
+{name:"Yves Saint Laurent Hawas 214",price:1300},
+{name:"Creed Oud Wood 215",price:1400},
+{name:"Carolina Herrera Black Orchid 216",price:1500},
+{name:"Lattafa Cedrat Boise 217",price:1600},
+{name:"Afnan Naxos 218",price:1700},
+{name:"Armaf Layton 219",price:1800},
+{name:"Rasasi Sauvage 220",price:1900},
+{name:"Tom Ford Eros 221",price:2000},
+{name:"Mancera Le Male 222",price:2100},
+{name:"Xerjoff Ultra Male 223",price:2200},
+{name:"Parfums de Marly 1 Million 224",price:2300},
+{name:"Dior Invictus 225",price:900},
+{name:"Versace Phantom 226",price:1000},
+{name:"Jean Paul Gaultier Y 227",price:1100},
+{name:"Paco Rabanne La Nuit 228",price:1200},
+{name:"Yves Saint Laurent Aventus 229",price:1300},
+{name:"Creed Bad Boy 230",price:1400},
+{name:"Carolina Herrera 212 VIP 231",price:1500},
+{name:"Lattafa Asad 232",price:1600},
+{name:"Afnan Khamrah 233",price:1700},
+{name:"Armaf 9PM 234",price:1800},
+{name:"Rasasi Club De Nuit 235",price:1900},
+{name:"Tom Ford Hawas 236",price:2000},
+{name:"Mancera Oud Wood 237",price:2100},
+{name:"Xerjoff Black Orchid 238",price:2200},
+{name:"Parfums de Marly Cedrat Boise 239",price:2300},
+{name:"Dior Naxos 240",price:900},
+{name:"Versace Layton 241",price:1000},
+{name:"Jean Paul Gaultier Sauvage 242",price:1100},
+{name:"Paco Rabanne Eros 243",price:1200},
+{name:"Yves Saint Laurent Le Male 244",price:1300},
+{name:"Creed Ultra Male 245",price:1400},
+{name:"Carolina Herrera 1 Million 246",price:1500},
+{name:"Lattafa Invictus 247",price:1600},
+{name:"Afnan Phantom 248",price:1700},
+{name:"Armaf Y 249",price:1800},
+{name:"Rasasi La Nuit 250",price:1900},
+{name:"Tom Ford Aventus 251",price:2000},
+{name:"Mancera Bad Boy 252",price:2100},
+{name:"Xerjoff 212 VIP 253",price:2200},
+{name:"Parfums de Marly Asad 254",price:2300},
+{name:"Dior Khamrah 255",price:900},
+{name:"Versace 9PM 256",price:1000},
+{name:"Jean Paul Gaultier Club De Nuit 257",price:1100},
+{name:"Paco Rabanne Hawas 258",price:1200},
+{name:"Yves Saint Laurent Oud Wood 259",price:1300},
+{name:"Creed Black Orchid 260",price:1400},
+{name:"Carolina Herrera Cedrat Boise 261",price:1500},
+{name:"Lattafa Naxos 262",price:1600},
+{name:"Afnan Layton 263",price:1700},
+{name:"Armaf Sauvage 264",price:1800},
+{name:"Rasasi Eros 265",price:1900},
+{name:"Tom Ford Le Male 266",price:2000},
+{name:"Mancera Ultra Male 267",price:2100},
+{name:"Xerjoff 1 Million 268",price:2200},
+{name:"Parfums de Marly Invictus 269",price:2300},
+{name:"Dior Phantom 270",price:900},
+{name:"Versace Y 271",price:1000},
+{name:"Jean Paul Gaultier La Nuit 272",price:1100},
+{name:"Paco Rabanne Aventus 273",price:1200},
+{name:"Yves Saint Laurent Bad Boy 274",price:1300},
+{name:"Creed 212 VIP 275",price:1400},
+{name:"Carolina Herrera Asad 276",price:1500},
+{name:"Lattafa Khamrah 277",price:1600},
+{name:"Afnan 9PM 278",price:1700},
+{name:"Armaf Club De Nuit 279",price:1800},
+{name:"Rasasi Hawas 280",price:1900},
+{name:"Tom Ford Oud Wood 281",price:2000},
+{name:"Mancera Black Orchid 282",price:2100},
+{name:"Xerjoff Cedrat Boise 283",price:2200},
+{name:"Parfums de Marly Naxos 284",price:2300},
+{name:"Dior Layton 285",price:900},
+{name:"Versace Sauvage 286",price:1000},
+{name:"Jean Paul Gaultier Eros 287",price:1100},
+{name:"Paco Rabanne Le Male 288",price:1200},
+{name:"Yves Saint Laurent Ultra Male 289",price:1300},
+{name:"Creed 1 Million 290",price:1400},
+{name:"Carolina Herrera Invictus 291",price:1500},
+{name:"Lattafa Phantom 292",price:1600},
+{name:"Afnan Y 293",price:1700},
+{name:"Armaf La Nuit 294",price:1800},
+{name:"Rasasi Aventus 295",price:1900},
+{name:"Tom Ford Bad Boy 296",price:2000},
+{name:"Mancera 212 VIP 297",price:2100},
+{name:"Xerjoff Asad 298",price:2200},
+{name:"Parfums de Marly Khamrah 299",price:2300},
+{name:"Dior 9PM 300",price:900}
+];
+
+let filtered=[...products];
+let cart=[];
+
+function render(){
+const grid=document.getElementById("products");
+grid.innerHTML="";
+filtered.forEach((p,i)=>{
+grid.innerHTML+=`
+<div class="card">
+<img src="https://images.unsplash.com/photo-1541643600914-78b084683601">
+<h3>${p.name}</h3>
+<div class="price">$${p.price}</div>
+<button onclick="add($300)">Agregar</button>
+</div>
+`;
+});
+}
+
+function searchPerfume(){
+const text=document.getElementById("search").value.toLowerCase();
+filtered=products.filter(p=>p.name.toLowerCase().includes(text));
+render();
+}
+
+function add(i){
+cart.push(filtered[i]);
+updateCart();
+}
+
+function updateCart(){
+const items=document.getElementById("cartItems");
+items.innerHTML="";
+let total=0;
+cart.forEach(p=>{
+items.innerHTML+=`<p>${p.name} - $${p.price}</p>`;
+total+=p.price;
+});
+document.getElementById("total").innerText=total+150;
+}
+
+function checkout(){
+if(cart.length===0){alert("Agrega perfumes al carrito");return;}
+let total=0;
+cart.forEach(p=>total+=p.price);
+
+const msg=encodeURIComponent(
+"Hola quiero comprar: "+cart.map(p=>p.name).join(", ")
++" Total con envío: $"+(total+150)
+);
+
+window.open("https://wa.me/526341126078?text="+msg);
+}
+
+render();
+
+</script>
+
+</body>
+</html>
